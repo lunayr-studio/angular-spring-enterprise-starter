@@ -8,6 +8,22 @@ Enterprise B2B portal starter pairing **Java 21 / Spring Boot 3** with **Angular
 
 While [`spring-nextjs-lockstep`](https://github.com/lunayr-studio/spring-nextjs-lockstep) targets SSR/B2B SaaS storefronts with Next.js 15, **`angular-spring-enterprise-starter`** is built for internal ERPs, regulated back-offices, and enterprise portals where Angular's strict DI, typed `HttpInterceptorFn` pipelines, and centralized error/correlation conventions shine.
 
+```mermaid
+sequenceDiagram
+    participant UI as Angular Dashboard
+    participant INT as ErrorInterceptor
+    participant FLT as RequestCorrelationFilter (MDC)
+    participant API as Spring Boot Controller
+    participant EX as GlobalExceptionHandler (RFC 7807)
+
+    UI->>INT: HTTP Request
+    INT->>FLT: POST /api/v1/projects
+    FLT->>API: Attach X-Request-Id & MDC
+    API-->>EX: Validation Error
+    EX-->>INT: 400 ProblemDetail + errors + X-Request-Id
+    INT-->>UI: Normalized API Error
+```
+
 ## Enterprise Architecture Highlights
 
 - **Backend (`backend/`):**
@@ -52,15 +68,17 @@ npm test
 npm start
 ```
 
-## LUNAYR Reference Stack
-
-| Repository | Purpose | Stack |
-|---|---|---|
-| [`angular-spring-enterprise-starter`](https://github.com/lunayr-studio/angular-spring-enterprise-starter) | Enterprise B2B portals &amp; ERPs | Java 21, Spring Boot 3, Angular 19 |
-| [`spring-nextjs-lockstep`](https://github.com/lunayr-studio/spring-nextjs-lockstep) | Contract-first SaaS with CI drift gate | Java 21, Spring Boot 3, Next.js 15 |
-| [`async-llm-worker-kit`](https://github.com/lunayr-studio/async-llm-worker-kit) | Async AI workers with Pydantic fallbacks | Python 3.12, FastAPI, Redis |
-| [`playwright-release-gate`](https://github.com/lunayr-studio/playwright-release-gate) | Pre-deploy visual, SEO &amp; a11y CI gate | TypeScript, Playwright, GitHub Actions |
-
 ## License
 
 MIT - [LUNAYR Studio](https://lunayr.fr)
+
+## Lunayr Studio Reference Stack
+
+Part of the open-source engineering portfolio maintained by [Lunayr Studio](https://lunayr.fr):
+
+| Repository | Stack | Focus |
+| :--- | :--- | :--- |
+| [`spring-nextjs-lockstep`](https://github.com/lunayr-studio/spring-nextjs-lockstep) | Java 21 · Spring Boot · Next.js · OpenAPI | Type-safe full-stack contract sync & drift prevention |
+| [`angular-spring-enterprise-starter`](https://github.com/lunayr-studio/angular-spring-enterprise-starter) | Java 21 · Spring Boot 3.4 · Angular | Enterprise patterns: RFC 7807 `ProblemDetail`, MDC correlation IDs, HTTP interceptors |
+| [`playwright-release-gate`](https://github.com/lunayr-studio/playwright-release-gate) | TypeScript · Playwright · GitHub Actions | Reusable CI release gate for `a11y`, `layout`, `links`, and `seo` |
+| [`async-llm-worker-kit`](https://github.com/lunayr-studio/async-llm-worker-kit) | Python · Async Worker · Docker | Queue-backed asynchronous LLM job processing with decoupled API & worker |
