@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .angular/
+.tmp-test/
 target/
 .DS_Store
 *.log

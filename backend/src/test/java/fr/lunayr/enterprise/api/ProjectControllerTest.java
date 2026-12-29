@@ -2,6 +2,7 @@ package fr.lunayr.enterprise.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,16 +23,27 @@ class ProjectControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void createAndListProjects() throws Exception {
+    void createAndListProjectsWithCorrelationHeader() throws Exception {
         mockMvc.perform(post("/api/v1/projects")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"ERP Core Portal\",\"status\":\"IN_DELIVERY\"}"))
             .andExpect(status().isCreated())
+            .andExpect(header().exists("X-Request-Id"))
             .andExpect(jsonPath("$.name").value("ERP Core Portal"))
             .andExpect(jsonPath("$.status").value("IN_DELIVERY"));
 
         mockMvc.perform(get("/api/v1/projects"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].name").value("ERP Core Portal"));
+    }
+
+    @Test
+    void blankNameReturnsRfc7807ProblemDetail() throws Exception {
+        mockMvc.perform(post("/api/v1/projects")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"\",\"status\":\"DISCOVERY\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.title").value("Validation Error"))
+            .andExpect(jsonPath("$.errors.name").exists());
     }
 }

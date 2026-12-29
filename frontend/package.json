@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test": "tsc --module commonjs --moduleResolution node --target ES2022 --esModuleInterop --skipLibCheck --outDir .tmp-test tests/api-error.test.ts && node --test .tmp-test/tests/api-error.test.js && rm -rf .tmp-test",
     "sync:api": "openapi-typescript http://localhost:8080/v3/api-docs -o src/app/models/openapi.d.ts"
   },
   "dependencies": {
